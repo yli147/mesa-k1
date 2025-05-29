@@ -77,6 +77,7 @@ static void radeon_real_bo_wait_idle(struct radeon_bo *bo)
    struct drm_radeon_gem_wait_idle args = {0};
 
    args.handle = bo->handle;
+   usleep(1000);
    while (drmCommandWrite(bo->rws->fd, DRM_RADEON_GEM_WAIT_IDLE,
                           &args, sizeof(args)) == -EBUSY);
 }

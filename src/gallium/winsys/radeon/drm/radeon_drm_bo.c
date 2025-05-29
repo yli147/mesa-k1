@@ -125,6 +125,12 @@ static bool radeon_bo_wait(struct radeon_winsys *rws,
    if (!os_wait_until_zero_abs_timeout(&bo->num_active_ioctls, abs_timeout))
       return false;
 
+   /* 1000ns sleep to be emulated with a loop. */
+   int64_t sleep_timeout = sleep_timeout = os_time_get_absolute_timeout(1000);
+   while (radeon_bo_is_busy(rws, bo) && os_time_get_nano() >= sleep_timeout) {
+      os_time_sleep(10);
+   }
+
    /* Infinite timeout. */
    if (abs_timeout == OS_TIMEOUT_INFINITE) {
       radeon_bo_wait_idle(rws, bo);
